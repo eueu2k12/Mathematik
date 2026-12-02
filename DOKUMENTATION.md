@@ -10,6 +10,6 @@ Web-App (Klasse 5), läuft offline nach dem ersten Öffnen. Nur Lernstand im Ger
 - Alle Aufgaben werden zufällig in `app.js` erzeugt (`genMal`, `genBr`), alles im Kopf lösbar. Feste Rechenaufgaben mit Brüchen: `sums` in `content.js`.
 - Neue Aufgabenart: Funktion schreiben, die ein Objekt `{q, a, opts[], ty, acc[], e, k[], vis, pie}` liefert, dann in `genBr`/`genMal` einbinden.
 
-**Update:** geänderte Dateien hochladen, `V` in `sw.js` hochzählen (`mathe-v1` → `mathe-v2`), `version` in `content.js` anpassen.
+**Fortschritt:** Punkte-Diagramm je Monat, Vormonat, bester Monat und Auszeichnungen (Modul `fortschritt-diagramm.js/.css`, Titel in `content.js`). **Update:** geänderte Dateien hochladen, `V` in `sw.js` hochzählen, `version` in `content.js` anpassen.
 **GitHub Pages:** Repository (public) → alle Dateien ins Hauptverzeichnis hochladen → Settings → Pages → `main` / root.
 **iPad/iPhone:** in Safari öffnen → Teilen → „Zum Home-Bildschirm“ → „Als Web-App öffnen“.

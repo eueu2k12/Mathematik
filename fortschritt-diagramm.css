@@ -1,0 +1,12 @@
+/* Fortschritts-Diagramm – Gestaltung (Version 1.0) */
+.fd-top{display:flex;justify-content:space-between;align-items:center;font-size:28px;font-weight:700}
+.fd-rf{width:48px;height:48px;padding:0;border-radius:50%;margin:0;color:var(--pr);display:inline-flex;align-items:center;justify-content:center;background:var(--card);border:1px solid var(--bd);cursor:pointer}
+.fd-rf svg{transition:transform .9s}.fd-rf.spin svg{transform:rotate(360deg)}
+.fd button:disabled{opacity:.45}
+.fd-row{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--bd)}
+.fd-hint{margin:4px 0;font-size:14px;color:var(--mu)}
+.fd-aw{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.fd-aw span{flex:1 1 90px;text-align:center;border:1px solid var(--bd);border-radius:12px;padding:8px 4px;font-size:13px;color:var(--mu);background:var(--bg)}
+.fd-aw span.got{border-color:var(--ok);color:var(--tx);background:var(--card);font-weight:600}
+.fd-aw i{display:block;font-style:normal;font-size:26px}
+.fd-aw small{display:block;font-weight:400;color:var(--mu)}

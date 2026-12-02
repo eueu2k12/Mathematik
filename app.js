@@ -119,7 +119,7 @@ let Q = null;
 function rec(q, g) {
   q.k.forEach(k => { S.st[k] = S.st[k] || [0, 0]; S.st[k][g ? 0 : 1]++; });
   if (q.hk) S.hard[q.hk] = Math.max(0, (S.hard[q.hk] || 0) + (g ? -1 : 1));
-  if (g) S.pts += 10; save();
+  if (g) { S.pts += 10; FD.record(10); } save();
 }
 function start(qs, t, er) { Q = { qs, t, i: 0, ok: 0, sel: null, pt: [], er: !!er }; location.hash = "#quiz"; render(); }
 function quiz() {
@@ -192,7 +192,7 @@ function test() {
 }
 function fortschritt() {
   const rows = Object.entries(S.st).sort(), hard = Object.entries(S.hard).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 10);
-  let h = `<h1>Fortschritt</h1><div class="card"><div class="big">${S.pts} Punkte</div></div><h2>Pro Thema</h2>`;
+  let h = `<h1>Fortschritt</h1>${FD.card()}<h2>Pro Thema</h2>`;
   if (!rows.length) h += `<p class="mu">Noch nichts geübt – los geht’s!</p>`;
   rows.forEach(([k, [o, b]]) => { h += `<div class="card"><div class="row" style="border:0"><b>${esc(k.replace("t:", ""))}</b><span>${o} richtig · ${b} falsch</span></div><div class="bar"><i style="width:${Math.round(o / (o + b) * 100)}%"></i></div></div>`; });
   h += `<h2>Schwierige Aufgaben</h2>`;

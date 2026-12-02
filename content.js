@@ -38,3 +38,6 @@ window.CONTENT = {
     { q: "Wie lang ist ein Marathonlauf?", a: "42 km", wrong: ["42 m", "42 cm"], u: ["km", "m", "cm"] }
   ]
 };
+
+/* Auszeichnungen (Fortschritts-Diagramm): [Punkte, Titel, Symbol] */
+FD.cfg.awards = [[100, "Zahlen-Lehrling", "🌱"], [200, "Rechen-Entdecker", "🧭"], [500, "Mathe-Mäuschen", "🐭"], [1000, "Bruch-Profi", "🍰"], [1500, "Rechenmeister", "👑"]];
