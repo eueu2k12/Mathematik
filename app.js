@@ -11,19 +11,22 @@ const LOGO = `<svg width="60" height="60" viewBox="0 0 512 512" xmlns="http://ww
 /* ---------- Zustand ---------- */
 function defS() {
   return { pts: 0, st: {}, t: {}, hard: {}, err: [],
-    cfg: { rows: Array.from({ length: 10 }, (_, i) => String(i + 1)), kind: ["mal", "geteilt", "luecke", "zehner", "rest"], fr: ["1/2", "1/4", "3/4", "1/3", "2/3", "1/5", "3/5", "1/8", "3/8", "1/10"], bk: ["lesen", "faerben", "teil", "rechnen"], lu: ["km", "m", "cm", "mm"], lk: ["umr", "gem", "ver", "rech", "sch"] },
+    cfg: { gr: ["klein"], kind: ["mal", "geteilt", "luecke", "zehner", "rest"], fr: ["1/2", "1/4", "3/4", "4/4", "z10"], bk: ["lesen", "faerben", "teil", "rechnen"], lu: ["km", "m", "cm", "mm"], lk: ["umr", "gem", "ver", "rech", "sch"] },
     set: { mode: "auto", color: "blau" } };
 }
 let S = null; try { S = JSON.parse(localStorage.getItem(K)); } catch (e) {}
 S = Object.assign(defS(), S || {}); S.cfg = Object.assign(defS().cfg, S.cfg || {}); S.set = Object.assign(defS().set, S.set || {});
+S.cfg.gr = (S.cfg.gr || []).filter(x => x == "klein" || x == "gross"); if (!S.cfg.gr.length) S.cfg.gr = ["klein"];
+S.cfg.fr = (S.cfg.fr || []).filter(x => ["1/2", "1/4", "3/4", "4/4", "z10"].includes(x)); if (!S.cfg.fr.length) S.cfg.fr = defS().cfg.fr;
 function save() { try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {} }
 const norm = t => String(t).toLowerCase().replace(/[\s.,!?;:"„“()]/g, "");
 const accepts = (list, v) => list.map(norm).includes(norm(v));
 
 /* ---------- Aufgaben erzeugen (alles im Kopf lösbar) ---------- */
-const GL = { "1/2": "½", "1/4": "¼", "3/4": "¾", "1/3": "⅓", "2/3": "⅔", "1/5": "⅕", "2/5": "⅖", "3/5": "⅗", "4/5": "⅘", "1/8": "⅛", "3/8": "⅜", "5/8": "⅝", "7/8": "⅞", "1/10": "⅒" }, FR = {};
-Object.keys(GL).forEach(k => { const [n, d] = k.split("/").map(Number); FR[k] = { s: GL[k], n, d }; });
+const GL = { "1/2": "½", "1/4": "¼", "3/4": "¾" }, FR = { "1/2": { s: "½", n: 1, d: 2 }, "1/4": { s: "¼", n: 1, d: 4 }, "3/4": { s: "¾", n: 3, d: 4 }, "4/4": { s: "4/4", n: 4, d: 4 } };
 const fmt = (n, d) => n == d ? "1 Ganzes" : GL[n + "/" + d] || n + "/" + d;
+const RW = { klein: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], gross: [11, 12, 13, 14, 15, 16, 17, 18, 19, 20] };
+const pickF = () => { const k = rnd(S.cfg.fr); if (k == "z10") { const x = 1 + Math.floor(Math.random() * 9); return { key: k, F: { s: x + "/10", n: x, d: 10 } }; } return { key: k, F: FR[k] }; };
 function pie(n, on, tap) {                                  // Kuchendiagramm: n Stücke, on = gefärbte Stücke
   const R = 90, c = 100, p = a => (c + R * Math.cos(a)).toFixed(1) + " " + (c + R * Math.sin(a)).toFixed(1);
   let h = `<svg class="pie" viewBox="0 0 200 200" role="img" aria-label="Kuchen mit ${n} Stücken">`;
@@ -35,7 +38,7 @@ function pie(n, on, tap) {                                  // Kuchendiagramm: n
 }
 const num = (q, a, e, k, hk) => ({ q, ty: 1, num: 1, a, acc: [a], opts: [], e, k: ["t:" + k], hk });
 function genMal() {
-  const k = rnd(S.cfg.kind), r = +rnd(S.cfg.rows), b = 1 + Math.floor(Math.random() * 10), p = r * b, sw = Math.random() < .5, T = "Einmaleins", r2 = Math.max(2, r);
+  const k = rnd(S.cfg.kind), r = rnd(S.cfg.gr.flatMap(g => RW[g])), b = 1 + Math.floor(Math.random() * 10), p = r * b, sw = Math.random() < .5, T = "Einmaleins", r2 = Math.max(2, r);
   if (k == "zehner") {
     const s = rnd([10, 100]), hk = `${Math.min(r2, b)} · ${Math.max(r2, b)}`;
     return Math.random() < .5 ? num(`${r2 * s} · ${b} = ?`, String(r2 * b * s), `${r2} · ${b} = ${r2 * b}, dann mal ${s}`, T, hk)
@@ -49,25 +52,25 @@ function genMal() {
   return num(q, String(k == "mal" ? p : b), `${r} · ${b} = ${p}`, T, `${Math.min(r, b)} · ${Math.max(r, b)}`);
 }
 function genBr() {
-  const t = rnd(S.cfg.bk), key = rnd(S.cfg.fr), F = FR[key], K2 = ["t:Brüche"], ns = [1, 2, 4].map(m => F.d * m).filter(n => n >= 2 && n <= 12);
+  const t = rnd(S.cfg.bk), { key, F } = pickF(), K2 = ["t:Brüche"], ns = [1, 2, 4].map(m => F.d * m).filter(n => n >= 2 && n <= 12);
   if (t == "lesen") {
-    const n = rnd(ns), k = n * F.n / F.d, o = Math.floor(Math.random() * n), oth = sh(Object.keys(FR).filter(x => x != key)), pf = oth.filter(x => S.cfg.fr.includes(x));
-    return { q: "Welcher Teil des Kuchens ist gefärbt?", vis: pie(n, Array.from({ length: k }, (_, i) => (o + i) % n)), a: F.s, opts: sh([F.s].concat(pf.concat(oth.filter(x => !pf.includes(x))).slice(0, 3).map(x => FR[x].s))), e: `${k} von ${n} Stücken sind gefärbt. Das ist ${F.s}.`, k: K2, hk: "Kuchen lesen " + F.s };
+    const n = rnd(ns), k = n * F.n / F.d, o = Math.floor(Math.random() * n);
+    let ot; if (F.d == 10) ot = sh([1, 2, 3, 4, 5, 6, 7, 8, 9].filter(x => x != F.n)).slice(0, 3).map(x => x + "/10"); else { const pool = sh(["½", "¼", "¾", "4/4"].filter(x => x != F.s)); ot = pool.slice(0, 3); }
+    return { q: "Welcher Teil des Kuchens ist gefärbt?", vis: pie(n, Array.from({ length: k }, (_, i) => (o + i) % n)), a: F.s, opts: sh([F.s].concat(ot)), e: `${k} von ${n} Stücken sind gefärbt. Das ist ${F.s}.`, k: K2, hk: "Kuchen lesen " + F.s };
   }
   if (t == "faerben") {
     const n = rnd(ns);
     return { q: `Tippe auf die Stücke: Färbe ${F.s} des Kuchens.`, pie: { n, fn: F.n, fd: F.d }, a: F.s, opts: [], e: `${F.s} von ${n} Stücken sind ${n * F.n / F.d} Stücke.`, k: K2, hk: "Kuchen färben " + F.s };
   }
   if (t == "teil") {
-    const m = F.d * rnd([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12]), a = String(m / F.d * F.n), sm = m <= 16, u = rnd(["€", "kg", "m", "cm", "l"]);
+    const m = F.d * rnd(F.d == 10 ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12]), a = String(m / F.d * F.n), sm = m <= 16, u = rnd(["€", "kg", "m", "cm", "l"]);
     const x = num(sm ? `Ein Kuchen hat ${m} Stücke. Du isst ${F.s} davon. Wie viele Stücke sind das?` : `Wie viel ist ${F.s} von ${m} ${u}?`, a, `${m} : ${F.d} = ${m / F.d}${F.n > 1 ? `, mal ${F.n} = ${a}` : ""}`, "Brüche", `${F.s} von ${m}`);
     if (sm) x.vis = pie(m, []); return x;
   }
-  const ds = [...new Set(S.cfg.fr.map(k => FR[k].d))].filter(d => [3, 5, 8, 10].includes(d));
-  if (ds.length && Math.random() < .5) {
-    const d = rnd(ds), x = 1 + Math.floor(Math.random() * (d - 2)), y = 1 + Math.floor(Math.random() * (d - x)), s = x + y, q = `${fmt(x, d)} + ${fmt(y, d)} = ?`;
-    const w = [...new Set([fmt(s + 1 <= d ? s + 1 : s + 2, d), fmt(s > 1 ? s - 1 : s + 2, d), fmt(s, 2 * d)])].filter(z => z != fmt(s, d)).slice(0, 3);
-    return { q, a: fmt(s, d), opts: sh([fmt(s, d)].concat(w)), e: `Gleiche Nenner: nur die Zähler zählen. ${x} + ${y} = ${s}.`, k: K2, hk: q };
+  if (S.cfg.fr.includes("z10") && Math.random() < .5) {
+    const d = 10, x = 1 + Math.floor(Math.random() * 9), y = 1 + Math.floor(Math.random() * (d - x)), sm = x + y, q = `${fmt(x, d)} + ${fmt(y, d)} = ?`;
+    const w = [...new Set([fmt(sm + 1 <= d ? sm + 1 : sm - 2, d), fmt(sm - 1, d), fmt(sm, 2 * d)])].filter(z => z != fmt(sm, d)).slice(0, 3);
+    return { q, a: fmt(sm, d), opts: sh([fmt(sm, d)].concat(w)), e: `Gleiche Nenner: nur die Zähler zählen. ${x} + ${y} = ${sm}.`, k: K2, hk: q };
   }
   const L = C.sums.filter(z => z.f.every(f => S.cfg.fr.includes(f))), z = rnd(L.length ? L : C.sums);
   return z.typed ? num(z.q, z.a, z.e, "Brüche", z.q) : { q: z.q, a: z.a, opts: sh([z.a].concat(z.wrong)), e: z.e, k: K2, hk: z.q };
@@ -176,10 +179,10 @@ function home() {
   <p class="mu" style="text-align:center;font-size:13px;margin-top:12px">${esc(A.version)}<br>${esc(A.copyright)}</p>`;
 }
 function einmaleins() {
-  return `<h1>Einmaleins ✖️</h1><div class="card"><b>Welche Reihen?</b> <span class="mu">(11–20 = großes Einmaleins)</span><br>${chips("rows", Array.from({ length: 20 }, (_, i) => [String(i + 1), i + 1]))}<button onclick="allc('rows')">1–10</button><br><b>Aufgabenarten</b><br>${chips("kind", [["mal", "Malnehmen"], ["geteilt", "Teilen"], ["luecke", "Lücke"], ["zehner", "Mit Zehnern"], ["rest", "Mit Rest"]])}<p class="mu">Alles im Kopf, ohne Taschenrechner.</p></div><button class="p" onclick="go('mal',10)">10 Aufgaben</button><button class="p" onclick="go('mal',20)">20 Aufgaben</button>`;
+  return `<h1>Einmaleins ✖️</h1><div class="card"><b>Welches Einmaleins?</b><br>${chips("gr", [["klein", "Kleines 1×1 (1–10)"], ["gross", "Großes 1×1 (11–20)"]])}<br><b>Aufgabenarten</b><br>${chips("kind", [["mal", "Malnehmen"], ["geteilt", "Teilen"], ["luecke", "Lücke"], ["zehner", "Mit Zehnern"], ["rest", "Mit Rest"]])}<p class="mu">Alles im Kopf, ohne Taschenrechner.</p></div><button class="p" onclick="go('mal',10)">10 Aufgaben</button><button class="p" onclick="go('mal',20)">20 Aufgaben</button>`;
 }
 function brueche() {
-  return `<h1>Brüche 🍰</h1><div class="card"><b>Welche Brüche?</b><br>${chips("fr", Object.entries(FR).map(([k, f]) => [k, `<span style="font-size:22px">${f.s}</span>`]))}<br><b>Aufgabenarten</b><br>${chips("bk", [["lesen", "Kuchen lesen"], ["faerben", "Kuchen färben"], ["teil", "Teil von einer Zahl"], ["rechnen", "Rechnen mit Teilen"]])}<p class="mu">Alles im Kopf, ohne Taschenrechner.</p></div><button class="p" onclick="go('br',10)">10 Aufgaben</button><button class="p" onclick="go('br',20)">20 Aufgaben</button>`;
+  return `<h1>Brüche 🍰</h1><div class="card"><b>Welche Brüche?</b><br>${chips("fr", [["1/2", "½"], ["1/4", "¼"], ["3/4", "¾"], ["4/4", "4/4"], ["z10", "x/10"]])}<br><b>Aufgabenarten</b><br>${chips("bk", [["lesen", "Kuchen lesen"], ["faerben", "Kuchen färben"], ["teil", "Teil von einer Zahl"], ["rechnen", "Rechnen mit Teilen"]])}<p class="mu">Alles im Kopf, ohne Taschenrechner.</p></div><button class="p" onclick="go('br',10)">10 Aufgaben</button><button class="p" onclick="go('br',20)">20 Aufgaben</button>`;
 }
 function laengen() {
   return `<h1>Längen 📏</h1><div class="card"><b>Welche Einheiten?</b><br>${chips("lu", [["km", "km"], ["m", "m"], ["cm", "cm"], ["mm", "mm"]])}<br><b>Aufgabenarten</b><br>${chips("lk", [["umr", "Umrechnen"], ["gem", "Gemischt (2 m 30 cm)"], ["ver", "Vergleichen"], ["rech", "Rechnen"], ["sch", "Schätzen"]])}<p class="mu">Alles im Kopf, ohne Taschenrechner.</p></div><button class="p" onclick="go('lg',10)">10 Aufgaben</button><button class="p" onclick="go('lg',20)">20 Aufgaben</button>`;

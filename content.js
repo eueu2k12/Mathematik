@@ -21,7 +21,10 @@ window.CONTENT = {
     { q: "Wie heißt die Zahl unter dem Bruchstrich?", a: "Nenner", wrong: ["Zähler", "Bruchteil"], f: [], e: "Der Nenner sagt, in wie viele gleiche Teile das Ganze geteilt ist." },
     { q: "Wie heißt die Zahl über dem Bruchstrich?", a: "Zähler", wrong: ["Nenner", "Ganzes"], f: [], e: "Der Zähler sagt, wie viele Teile genommen werden." },
     { q: "Was ist mehr: ½ oder ¼?", a: "½", wrong: ["¼", "gleich viel"], f: ["1/2", "1/4"], e: "Je größer der Nenner, desto kleiner die Teile." },
-    { q: "Was ist mehr: ⅓ oder ⅕?", a: "⅓", wrong: ["⅕", "gleich viel"], f: ["1/3", "1/5"], e: "Je größer der Nenner, desto kleiner die Teile." },
+    { q: "Wie viele Zehntel ergeben ein Ganzes?", a: "10", typed: 1, f: ["z10"], e: "10 Zehntel sind ein Ganzes." },
+    { q: "½ ist so viel wie … Zehntel.", a: "5", typed: 1, f: ["1/2", "z10"], e: "½ = 5/10." },
+    { q: "4/4 sind wie viele Ganze?", a: "1", typed: 1, f: ["4/4"], e: "4/4 sind ein Ganzes." },
+    { q: "4/4 − ¼ = ?", a: "¾", wrong: ["½", "¼"], f: ["4/4", "1/4", "3/4"], e: "Von vier Vierteln fehlt eins: ¾." },
     { q: "¾ sind … Viertel.", a: "3", typed: 1, f: ["3/4", "1/4"], e: "¾ = 3 Viertel." } ],
   /* Längen schätzen: u = beteiligte Einheiten */
   est: [
