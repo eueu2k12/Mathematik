@@ -4,6 +4,7 @@ Web-App (Klasse 5), läuft offline nach dem ersten Öffnen. Nur Lernstand im Ger
 
 **Reiter:** Start · Einmaleins · Brüche · Längen · Test · Fortschritt · Fehler · Einstellungen
 
+- **Quiz:** Beenden-Link, „Nochmal üben“, Hinweis-Kuchen bei falsch gefärbtem Kuchen, „Lernstand löschen“ in den Einstellungen.
 - **Einmaleins:** Option „Kleines 1×1 (1–10)“ und „Großes 1×1 (11–20)“; Malnehmen, Teilen, Lücke, mit Zehnern, Division mit Rest.
 - **Brüche:** nur ½, ¼, ¾, 4/4 und x/10 (Zehntel) wählbar; Kuchen lesen, Kuchen färben (antippen), Teil von einer Zahl, Rechnen mit Zehnteln, Zähler/Nenner.
 - **Längen:** km, m, cm, mm wählbar; Umrechnen (auch 2,5 m), Gemischt (2 m 30 cm), Vergleichen, Rechnen, Schätzen.

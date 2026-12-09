@@ -121,16 +121,17 @@ function rec(q, g) {
   if (q.hk) S.hard[q.hk] = Math.max(0, (S.hard[q.hk] || 0) + (g ? -1 : 1));
   if (g) { S.pts += 10; FD.record(10); } save();
 }
-function start(qs, t, er) { Q = { qs, t, i: 0, ok: 0, sel: null, pt: [], er: !!er }; location.hash = "#quiz"; render(); }
+function start(qs, t, er, again) { Q = { qs, t, i: 0, ok: 0, sel: null, pt: [], er: !!er, again }; location.hash = "#quiz"; render(); window.scrollTo && scrollTo(0, 0); }
 function quiz() {
   if (!Q) return home();
   const q = Q.qs[Q.i];
-  if (!q) return `<h1>Fertig! 🎉</h1><div class="card"><div class="big">${Q.ok} von ${Q.qs.length} richtig</div><p>${Q.ok == Q.qs.length ? "Perfekt!" : Q.ok >= Q.qs.length * .7 ? "Sehr gut gemacht!" : "Übung hilft – versuch es gleich noch einmal."}</p><a class="btn p" href="#home">Zur Startseite</a></div>`;
+  if (!q) return `<h1>Fertig! 🎉</h1><div class="card"><div class="big">${Q.ok} von ${Q.qs.length} richtig</div><p class="mu">+${Q.ok * 10} Punkte</p><p>${Q.ok == Q.qs.length ? "Perfekt!" : Q.ok >= Q.qs.length * .7 ? "Sehr gut gemacht!" : "Übung hilft – versuch es gleich noch einmal."}</p>${Q.again && (!Q.er || S.err.length) ? `<button class="p" onclick="Q.again()">Nochmal üben</button>` : ""}<a class="btn" href="#home">Zur Startseite</a></div>`;
   const open = Q.sel == null;
-  let h = `<h1>${esc(Q.t)}</h1><p class="mu">Aufgabe ${Q.i + 1} von ${Q.qs.length}</p><div class="card">${q.pie ? pie(q.pie.n, Q.pt, open) : q.vis || ""}<div class="big">${esc(q.q)}</div>`;
+  let h = `<h1>${esc(Q.t)}</h1><p class="mu">Aufgabe ${Q.i + 1} von ${Q.qs.length} · <a href="#home" style="color:var(--pr)" onclick="Q=null">Beenden</a></p><div class="card">${q.pie ? pie(q.pie.n, Q.pt, open) : q.vis || ""}<div class="big">${esc(q.q)}</div>`;
   q.opts.forEach((o, i) => { const c = open ? "" : o == q.a ? "ok" : o == Q.sel ? "bad" : ""; h += `<button class="opt ${c}" onclick="ans(${i})">${esc(o)}</button>`; });
-  if (q.ty && open) h += `<input id="qa" ${q.num ? 'inputmode="numeric" pattern="[0-9]*"' : ""} autocomplete="off" placeholder="${esc(q.ph || 'Antwort')}" onkeydown="if(event.key=='Enter')tans()"><button class="p" onclick="tans()">Prüfen</button>`;
+  if (q.ty && open) h += `<input id="qa" ${q.num ? 'inputmode="numeric" pattern="[0-9]*"' : ""} autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="${esc(q.ph || 'Antwort')}" onkeydown="if(event.key=='Enter')tans()"><button class="p" onclick="tans()">Prüfen</button>`;
   if (q.pie && open) h += `<button class="p" onclick="pck()">Prüfen</button>`;
+  if (!open && q.pie && Q.sel != q.a) h += `<p class="mu" style="text-align:center;margin:8px 0 0">So sieht ${esc(q.a)} aus:</p>` + pie(q.pie.n, Array.from({ length: q.pie.n * q.pie.fn / q.pie.fd }, (_, i) => i), false);
   if (!open) h += `<p class="${Q.sel == q.a ? "good" : "badc"}">${Q.sel == q.a ? "Richtig! ✅" : "Nicht ganz."} ${esc(q.e || "")}</p><button class="p" onclick="nxt()">Weiter</button>`;
   return h + `</div>`;
 }
@@ -139,16 +140,16 @@ function ans(i) { const q = Q.qs[Q.i]; if (Q.sel != null) return; const g = q.op
 function tans() { const q = Q.qs[Q.i], r = $("#qa"); if (Q.sel != null || !r || !norm(r.value)) return; fin(q, accepts(q.acc, r.value)); }
 function pt(i) { if (Q.sel != null) return; Q.pt = Q.pt.includes(i) ? Q.pt.filter(x => x != i) : [...Q.pt, i]; render(); }
 function pck() { const q = Q.qs[Q.i]; if (Q.sel == null) fin(q, Q.pt.length * q.pie.fd == q.pie.fn * q.pie.n); }
-function nxt() { Q.i++; Q.sel = null; Q.pt = []; render(); }
+function nxt() { Q.i++; Q.sel = null; Q.pt = []; render(); window.scrollTo && scrollTo(0, 0); }
 function errRec(q, g) {                                      // Meine Fehler: nach 2 richtigen Wiederholungen weg
   const key = q.q + "|" + q.a + "|" + (q.vis || "").length + (q.pie ? q.pie.n : ""), it = S.err.find(x => x.key == key);
   if (it) { if (g) { it.ok++; if (it.ok >= 2) S.err = S.err.filter(x => x !== it); } else it.ok = 0; }
   else if (!g && !Q.er) { S.err.push(Object.assign({}, q, { key, ok: 0 })); if (S.err.length > 150) S.err.shift(); }
   save();
 }
-function errGo(n) { start(sh(S.err).slice(0, n).map(it => Object.assign({}, it, { opts: it.opts.length ? sh(it.opts) : [] })), "Meine Fehler", 1); }
-const go = (t, n) => start(gen(t == "mal" ? genMal : t == "lg" ? genLg : genBr, n), t == "mal" ? "Einmaleins" : t == "lg" ? "Längen" : "Brüche");
-const startTest = n => { const a = Math.ceil(n / 3); start(sh(gen(genMal, a).concat(gen(genBr, a), gen(genLg, n - 2 * a))), "Test"); };
+function errGo(n) { start(sh(S.err).slice(0, n).map(it => Object.assign({}, it, { opts: it.opts.length ? sh(it.opts) : [] })), "Meine Fehler", 1, () => errGo(n)); }
+const go = (t, n) => start(gen(t == "mal" ? genMal : t == "lg" ? genLg : genBr, n), t == "mal" ? "Einmaleins" : t == "lg" ? "Längen" : "Brüche", 0, () => go(t, n));
+const startTest = n => { const a = Math.ceil(n / 3); start(sh(gen(genMal, a).concat(gen(genBr, a), gen(genLg, n - 2 * a))), "Test", 0, () => startTest(n)); };
 
 /* ---------- Ansichten ---------- */
 const NAV = [["home", "Start"], ["einmaleins", "Einmaleins"], ["brueche", "Brüche"], ["laengen", "Längen"], ["test", "Test"], ["fortschritt", "Fortschritt"], ["fehler", "Fehler"], ["einstellungen", "Einstellungen"]];
@@ -157,8 +158,9 @@ function render() {
   $("#nav").innerHTML = NAV.map(n => `<a href="#${n[0]}" class="${n[0] == v ? "on" : ""}">${n[1]}</a>`).join("");
   $("#app").innerHTML = ({ home, einmaleins, brueche, laengen, test, fortschritt, fehler, einstellungen, quiz }[v] || home)();
   const a = $("#qa"); if (a) a.focus();
+  const on = $("#nav a.on"); if (on && on.scrollIntoView) on.scrollIntoView({ inline: "center", block: "nearest" });
 }
-addEventListener("hashchange", render);
+addEventListener("hashchange", () => { render(); window.scrollTo && scrollTo(0, 0); });
 const chips = (k, items) => items.map(([v, l]) => `<button class="${S.cfg[k].includes(v) ? "on" : ""}" onclick="tg('${k}','${v}')">${l}</button>`).join("");
 function tg(k, v) { const a = S.cfg[k], n = a.includes(v) ? a.filter(x => x != v) : [...a, v]; if (n.length) S.cfg[k] = n; save(); render(); }
 function allc(k) { S.cfg[k] = defS().cfg[k]; save(); render(); }
@@ -217,8 +219,10 @@ function einstellungen() {
   return `<h1>Einstellungen</h1><h2>Aussehen</h2><div class="card"><b>Helligkeit</b><br>` + [["auto", "Automatisch"], ["light", "Hell"], ["dark", "Dunkel"]].map(a => `<button class="${s.mode == a[0] ? "on" : ""}" onclick="setSet('mode','${a[0]}')">${a[1]}</button>`).join("") +
     `<br><b>Farbe</b><br>` + Object.keys(COL).map(k => `<button class="colb ${s.color == k ? "on" : ""}" style="border-color:${COL[k][0]}" onclick="setSet('color','${k}')"><i style="background:${COL[k][0]}"></i>${COL[k][2]}</button>`).join("") + `</div>
   <h2>Sicherung</h2><div class="card"><b>Daten sichern</b><p class="mu">Der Lernstand liegt nur auf diesem Gerät. Text kopieren und z. B. in einer Notiz speichern.</p><textarea id="ex" readonly>${esc(JSON.stringify(S))}</textarea><button class="p" onclick="cp()">Kopieren</button></div>
+  <div class="card"><b>Lernstand löschen</b><p class="mu">Setzt Punkte, Verlauf und Fehler zurück. Die Auswahl und das Aussehen bleiben.</p><button onclick="rst()">Lernstand löschen</button></div>
   <div class="card"><b>Wiederherstellen</b><textarea id="im" placeholder="Gesicherten Text hier einfügen"></textarea><button class="p" onclick="imp()">Wiederherstellen</button><p id="msg"></p></div>`;
 }
+function rst() { if (confirm("Wirklich alle Punkte, den Verlauf und die Fehler löschen? Das kann nicht rückgängig gemacht werden.")) { const a = S.set, b = S.cfg; S = defS(); S.set = a; S.cfg = b; Q = null; save(); render(); } }
 function cp() { const t = $("#ex"); t.select(); try { navigator.clipboard.writeText(t.value); } catch (e) { try { document.execCommand("copy"); } catch (x) {} } }
 function imp() {
   try { const d = JSON.parse($("#im").value); if (!d || typeof d != "object" || !d.st) throw 0; S = Object.assign(defS(), d); S.cfg = Object.assign(defS().cfg, S.cfg || {}); S.set = Object.assign(defS().set, S.set || {}); save(); applyTheme(); $("#msg").textContent = "Wiederhergestellt ✅"; }
